@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TribuXMusic — Case Study · Yohanna Rojo</title>
+  <meta name="description" content="Diseño UX/UI de una app para conectar a jóvenes con la escena musical en vivo de Buenos Aires." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #F7F5F0;
+      --bg-alt:     #EEEAE2;
+      --ink:        #111008;
+      --ink-mid:    #5A5750;
+      --ink-light:  #9A9790;
+      --accent:     #C8522A;
+      --yellow:     #F5C842;
+      --yellow-dark:#D4A800;
+      --white:      #FFFFFF;
+      --border:     #E0DCD4;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body:    'DM Sans', sans-serif;
+      --ease:       cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-weight: 300;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CURSOR */
+    .cursor { position:fixed; width:10px; height:10px; background:var(--yellow); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:width .3s var(--ease),height .3s var(--ease); }
+    .cursor-ring { position:fixed; width:36px; height:36px; border:1.5px solid var(--yellow); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:transform .18s var(--ease),width .3s var(--ease),height .3s var(--ease); opacity:.45; }
+
+    body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events:none; z-index:0; opacity:.35; }
+
+    /* NAV */
+    nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:1.5rem 4rem; transition:background .4s,backdrop-filter .4s; }
+    nav.scrolled { background:rgba(247,245,240,0.88); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); }
+    .nav-logo { font-family:var(--font-display); font-size:1.1rem; font-weight:700; color:var(--ink); text-decoration:none; }
+    .nav-back { display:flex; align-items:center; gap:.5rem; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-mid); text-decoration:none; transition:color .2s; }
+    .nav-back:hover { color:var(--accent); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      background: var(--ink);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-noise {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 40%, rgba(245,200,66,0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    /* Music wave decoration */
+    .hero-waves {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 120px;
+      display: flex; align-items: flex-end; gap: 6px;
+      padding: 0 4rem;
+      opacity: .07;
+    }
+    .hero-waves span {
+      flex: 1;
+      background: var(--yellow);
+      border-radius: 2px 2px 0 0;
+      animation: wavePulse 1.4s ease-in-out infinite;
+    }
+    @keyframes wavePulse {
+      0%,100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .hero-left {
+      padding: 10rem 4rem 7rem;
+      position: relative; z-index: 1;
+    }
+    .hero-right {
+      padding: 10rem 4rem 7rem 2rem;
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .case-tag {
+      display: inline-flex; align-items: center; gap: .6rem;
+      font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+      color: rgba(247,245,240,.35); margin-bottom: 1.8rem;
+    }
+    .case-tag::before { content:''; display:block; width:20px; height:1px; background:var(--yellow); }
+    .hero-h1 {
+      font-family: var(--font-display);
+      font-size: clamp(3.2rem, 6.5vw, 6rem);
+      font-weight: 900;
+      line-height: .95;
+      letter-spacing: -.04em;
+      color: var(--white);
+      margin-bottom: 1.8rem;
+      opacity: 0; animation: fadeUp .9s .2s var(--ease) forwards;
+    }
+    .hero-h1 .yellow { color: var(--yellow); }
+    .hero-sub {
+      font-size: 1rem; color: rgba(247,245,240,.5); line-height: 1.8;
+      max-width: 42ch; margin-bottom: 2.5rem;
+      opacity: 0; animation: fadeUp .9s .35s var(--ease) forwards;
+    }
+    .meta-pills {
+      display: flex; flex-wrap: wrap; gap: .5rem;
+      opacity: 0; animation: fadeUp .9s .5s var(--ease) forwards;
+    }
+    .meta-pill {
+      padding: .35rem 1rem;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 2px;
+      font-size: .72rem; letter-spacing: .06em;
+      color: rgba(247,245,240,.45);
+    }
+    .meta-pill.yellow { border-color: var(--yellow); color: var(--yellow); }
+
+    /* App mockup hero right */
+    .hero-app-preview {
+      display: flex; gap: 1.5rem; align-items: flex-end;
+      opacity: 0; animation: fadeUp .9s .6s var(--ease) forwards;
+    }
+    .app-phone {
+      background: #1a1a1a;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 24px;
+      padding: 1.5rem 1rem;
+      width: 160px;
+      flex-shrink: 0;
+    }
+    .app-phone.small { width: 130px; margin-bottom: 2rem; transform: rotate(-3deg); opacity: .7; }
+    .app-status { display:flex; justify-content:space-between; margin-bottom:1.2rem; }
+    .app-status span { font-size:.6rem; color:rgba(255,255,255,.3); }
+    .app-header-bar { height: 6px; border-radius:3px; background:var(--yellow); width:60%; margin-bottom:.4rem; }
+    .app-header-sub { height:4px; border-radius:2px; background:rgba(255,255,255,.08); width:40%; margin-bottom:1rem; }
+    .app-card {
+      background: rgba(255,255,255,.05);
+      border-radius: 10px;
+      padding: .8rem;
+      margin-bottom: .6rem;
+    }
+    .app-card-img { height:40px; border-radius:6px; background:linear-gradient(135deg, var(--yellow) 0%, var(--accent) 100%); margin-bottom:.5rem; opacity:.6; }
+    .app-card-line { height:4px; border-radius:2px; background:rgba(255,255,255,.12); margin-bottom:.3rem; }
+    .app-card-line.short { width:60%; }
+    .app-card-line.yellow { background:var(--yellow); width:40%; opacity:.5; }
+    .app-nav { display:flex; justify-content:space-around; margin-top:1rem; padding-top:.8rem; border-top:1px solid rgba(255,255,255,.06); }
+    .app-nav-dot { width:20px; height:4px; border-radius:2px; background:rgba(255,255,255,.1); }
+    .app-nav-dot.active { background:var(--yellow); }
+    .hero-figma-link {
+      margin-top: 2rem;
+      display: inline-flex; align-items: center; gap: .6rem;
+      font-size: .78rem; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--yellow); text-decoration: none;
+      border-bottom: 1px solid rgba(245,200,66,.3);
+      padding-bottom: .2rem;
+      transition: border-color .2s;
+      opacity: 0; animation: fadeUp .9s .75s var(--ease) forwards;
+    }
+    .hero-figma-link:hover { border-color: var(--yellow); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+
+    /* SECTIONS */
+    section { position:relative; z-index:1; }
+    .section-inner { max-width:1100px; margin:0 auto; padding:0 4rem; }
+    .section-label { display:inline-flex; align-items:center; gap:.6rem; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-light); margin-bottom:2.5rem; }
+    .section-label::before { content:''; display:block; width:20px; height:1px; background:var(--yellow-dark); }
+    .section-h2 { font-family:var(--font-display); font-size:clamp(2rem,3.5vw,3rem); font-weight:700; letter-spacing:-.03em; line-height:1.1; margin-bottom:1.5rem; }
+    .section-h2 em { font-style:italic; color:var(--accent); }
+    .body-p { font-size:1rem; color:var(--ink-mid); line-height:1.85; margin-bottom:1.2rem; font-weight:300; }
+
+    /* OVERVIEW */
+    #overview { padding:8rem 0; border-top:1px solid var(--border); }
+    .overview-grid { display:grid; grid-template-columns:1.2fr 0.8fr; gap:6rem; align-items:start; }
+    .overview-quote { border-left:3px solid var(--yellow-dark); padding:1.2rem 1.8rem; margin:2rem 0; background:var(--white); border-radius:0 2px 2px 0; }
+    .overview-quote p { font-family:var(--font-display); font-size:1.1rem; font-style:italic; color:var(--ink); line-height:1.6; }
+    .meta-item { padding:1.4rem 0; border-bottom:1px solid var(--border); }
+    .meta-item:first-child { border-top:1px solid var(--border); }
+    .meta-key { font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-light); margin-bottom:.35rem; }
+    .meta-val { font-size:.95rem; color:var(--ink); font-weight:400; }
+
+    /* PROBLEM */
+    #problem { padding:8rem 0; background:var(--ink); }
+    #problem .section-label { color:rgba(247,245,240,.3); }
+    #problem .section-label::before { background:var(--yellow); }
+    #problem .section-h2 { color:var(--white); }
+    .problem-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-top:3rem; }
+    .problem-card { padding:2.5rem; border:1px solid rgba(255,255,255,.07); border-radius:2px; transition:border-color .3s; position:relative; overflow:hidden; }
+    .problem-card:hover { border-color:rgba(245,200,66,.3); }
+    .problem-card-num { font-family:var(--font-display); font-size:4rem; font-weight:900; color:rgba(255,255,255,.04); position:absolute; top:.2rem; right:1rem; line-height:1; }
+    .problem-icon { font-size:1.8rem; margin-bottom:1rem; display:block; }
+    .problem-title { font-family:var(--font-display); font-size:1.1rem; font-weight:700; color:var(--white); margin-bottom:.6rem; }
+    .problem-desc { font-size:.85rem; color:rgba(247,245,240,.4); line-height:1.75; }
+
+    /* RESEARCH */
+    #research { padding:8rem 0; border-top:1px solid var(--border); }
+    .research-methods { display:grid; grid-template-columns:repeat(4,1fr); gap:0; border:1px solid var(--border); border-radius:2px; overflow:hidden; margin-top:3rem; }
+    .method-item { padding:2.5rem 2rem; border-right:1px solid var(--border); transition:background .3s; }
+    .method-item:last-child { border-right:none; }
+    .method-item:hover { background:var(--white); }
+    .method-num { font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--yellow-dark); margin-bottom:1rem; display:block; }
+    .method-title { font-family:var(--font-display); font-size:1.05rem; font-weight:700; margin-bottom:.6rem; }
+    .method-desc { font-size:.82rem; color:var(--ink-mid); line-height:1.7; }
+    .method-stat { font-family:var(--font-display); font-size:2rem; font-weight:700; color:var(--yellow-dark); margin-top:1rem; }
+
+    /* BENCHMARKING */
+    #benchmark { padding:8rem 0; background:var(--bg-alt); border-top:1px solid var(--border); }
+    .benchmark-table { margin-top:3rem; border:1px solid var(--border); border-radius:2px; overflow:hidden; }
+    .benchmark-header { display:grid; grid-template-columns:1.2fr 1fr 1.5fr 1.5fr; background:var(--ink); padding:1rem 1.5rem; gap:1rem; }
+    .benchmark-header span { font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:rgba(247,245,240,.35); }
+    .benchmark-row { display:grid; grid-template-columns:1.2fr 1fr 1.5fr 1.5fr; padding:1.5rem; gap:1rem; border-bottom:1px solid var(--border); background:var(--white); transition:background .2s; align-items:start; }
+    .benchmark-row:last-child { border-bottom:none; }
+    .benchmark-row:hover { background:var(--bg); }
+    .bench-app { font-size:.9rem; font-weight:500; color:var(--ink); }
+    .bench-design { font-size:.8rem; color:var(--ink-mid); }
+    .bench-design .tag { display:inline-block; padding:.15rem .5rem; border-radius:2px; font-size:.65rem; letter-spacing:.06em; text-transform:uppercase; margin-bottom:.3rem; }
+    .tag-good { background:rgba(46,160,67,.1); color:#2ea043; }
+    .tag-basic { background:rgba(90,87,80,.1); color:var(--ink-mid); }
+    .bench-error { font-size:.82rem; color:var(--ink-mid); line-height:1.6; }
+    .error-minor { color: #d4a800; }
+    .error-major { color: var(--accent); }
+
+    /* USER PERSONA */
+    #personas { padding:8rem 0; border-top:1px solid var(--border); }
+    .personas-grid { display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-top:3rem; }
+    .persona-card { background:var(--white); border:1px solid var(--border); border-radius:2px; overflow:hidden; transition:box-shadow .3s var(--ease); }
+    .persona-card:hover { box-shadow:0 12px 40px rgba(17,16,8,.08); }
+    .persona-header { padding:2.5rem; background:var(--ink); display:flex; gap:1.5rem; align-items:center; }
+    .persona-avatar { width:64px; height:64px; border-radius:50%; background:rgba(245,200,66,.2); border:2px solid var(--yellow); display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex-shrink:0; }
+    .persona-name { font-family:var(--font-display); font-size:1.2rem; font-weight:700; color:var(--white); }
+    .persona-role { font-size:.78rem; color:var(--yellow); letter-spacing:.06em; margin-top:.2rem; }
+    .persona-body { padding:2rem 2.5rem; display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+    .persona-section-title { font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:var(--yellow-dark); margin-bottom:.6rem; }
+    .persona-list { list-style:none; display:flex; flex-direction:column; gap:.4rem; }
+    .persona-list li { font-size:.83rem; color:var(--ink-mid); display:flex; align-items:flex-start; gap:.4rem; line-height:1.5; }
+    .persona-list li::before { content:'×'; color:var(--yellow-dark); font-size:.8rem; flex-shrink:0; margin-top:.05rem; }
+    .persona-insight { grid-column:1/-1; padding:1.2rem 1.5rem; background:var(--bg); border-radius:2px; border-left:3px solid var(--yellow-dark); }
+    .persona-insight p { font-family:var(--font-display); font-size:.95rem; font-style:italic; color:var(--ink); line-height:1.6; }
+
+    /* MVP */
+    #mvp { padding:8rem 0; background:var(--ink); }
+    #mvp .section-label { color:rgba(247,245,240,.3); }
+    #mvp .section-label::before { background:var(--yellow); }
+    #mvp .section-h2 { color:var(--white); }
+    .mvp-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; margin-top:3rem; }
+    .mvp-col-title { font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; margin-bottom:1.5rem; }
+    .mvp-col-title.must { color:var(--yellow); }
+    .mvp-col-title.nice { color:rgba(247,245,240,.3); }
+    .mvp-list { list-style:none; display:flex; flex-direction:column; gap:.75rem; }
+    .mvp-item { display:flex; align-items:flex-start; gap:1rem; padding:1rem 1.2rem; border:1px solid rgba(255,255,255,.06); border-radius:2px; transition:border-color .3s; }
+    .mvp-item:hover { border-color:rgba(245,200,66,.2); }
+    .mvp-item.must-item { border-color:rgba(245,200,66,.1); }
+    .mvp-dot { width:6px; height:6px; border-radius:50%; background:var(--yellow); flex-shrink:0; margin-top:.35rem; }
+    .mvp-dot.nice-dot { background:rgba(255,255,255,.2); }
+    .mvp-text { font-size:.85rem; color:rgba(247,245,240,.5); line-height:1.5; }
+    .mvp-text strong { color:rgba(247,245,240,.8); font-weight:400; display:block; margin-bottom:.1rem; }
+
+    /* ARCHITECTURE */
+    #architecture { padding:8rem 0; border-top:1px solid var(--border); }
+    .arch-steps { display:grid; grid-template-columns:repeat(5,1fr); gap:0; margin-top:3rem; }
+    .arch-step { padding:2rem 1.5rem; border-right:1px solid var(--border); text-align:center; position:relative; }
+    .arch-step:last-child { border-right:none; }
+    .arch-step::after { content:'→'; position:absolute; right:-.7rem; top:50%; transform:translateY(-50%); color:var(--border); font-size:.9rem; z-index:1; }
+    .arch-step:last-child::after { display:none; }
+    .arch-step-icon { width:44px; height:44px; border-radius:50%; background:var(--yellow); display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; font-size:1.1rem; }
+    .arch-step-name { font-family:var(--font-display); font-size:.95rem; font-weight:700; margin-bottom:.4rem; }
+    .arch-step-desc { font-size:.75rem; color:var(--ink-light); line-height:1.6; }
+
+    /* FLOWS */
+    #flows { padding:8rem 0; background:var(--bg-alt); border-top:1px solid var(--border); }
+    .flows-grid { display:grid; grid-template-columns:1fr 1fr; gap:3rem; margin-top:3rem; }
+    .flow-card { background:var(--white); border:1px solid var(--border); border-radius:2px; padding:2.5rem; }
+    .flow-card-title { font-family:var(--font-display); font-size:1.1rem; font-weight:700; margin-bottom:.5rem; }
+    .flow-card-desc { font-size:.85rem; color:var(--ink-mid); line-height:1.7; margin-bottom:1.5rem; }
+    .flow-steps { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+    .flow-step { font-size:.72rem; padding:.3rem .7rem; background:var(--bg-alt); border-radius:2px; color:var(--ink-mid); white-space:nowrap; }
+    .flow-arrow { color:var(--border); font-size:.75rem; }
+    .flow-link { display:inline-flex; align-items:center; gap:.4rem; margin-top:1.5rem; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--yellow-dark); text-decoration:none; border-bottom:1px solid rgba(212,168,0,.3); padding-bottom:.15rem; }
+    .flow-link:hover { border-color:var(--yellow-dark); }
+
+    /* DESIGN SYSTEM */
+    #design { padding:8rem 0; border-top:1px solid var(--border); }
+    .design-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; }
+    .design-colors { display:flex; gap:1rem; flex-wrap:wrap; margin-top:1.5rem; }
+    .color-chip { width:64px; height:64px; border-radius:2px; position:relative; }
+    .color-chip span { position:absolute; bottom:-1.4rem; left:0; font-size:.68rem; color:var(--ink-light); white-space:nowrap; }
+    .design-type { margin-top:2rem; }
+    .type-row { display:flex; align-items:baseline; gap:1rem; padding:1rem 0; border-bottom:1px solid var(--border); }
+    .type-label { font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-light); width:80px; flex-shrink:0; }
+    .type-sample { font-family:var(--font-display); color:var(--ink); }
+    .type-sample.h1 { font-size:2rem; font-weight:700; }
+    .type-sample.h2 { font-size:1.4rem; font-weight:700; }
+    .type-sample.body { font-family:var(--font-body); font-size:1rem; }
+    .design-principles { margin-top:2rem; display:flex; flex-direction:column; gap:1rem; }
+    .principle { display:flex; gap:1rem; align-items:flex-start; padding:1.2rem; border:1px solid var(--border); border-radius:2px; background:var(--white); }
+    .principle-icon { font-size:1.2rem; flex-shrink:0; }
+    .principle-text h4 { font-size:.9rem; font-weight:500; margin-bottom:.25rem; }
+    .principle-text p { font-size:.82rem; color:var(--ink-mid); line-height:1.6; }
+
+    /* FIGMA CTA */
+    #figma-cta { padding:8rem 0; background:var(--yellow); }
+    .figma-inner { max-width:700px; margin:0 auto; text-align:center; padding:0 4rem; }
+    .figma-inner .section-label { color:rgba(17,16,8,.4); justify-content:center; }
+    .figma-inner .section-label::before { background:var(--ink); }
+    .figma-h2 { font-family:var(--font-display); font-size:clamp(2.5rem,5vw,4rem); font-weight:900; letter-spacing:-.03em; color:var(--ink); line-height:1; margin-bottom:1.5rem; }
+    .figma-p { font-size:1rem; color:rgba(17,16,8,.6); line-height:1.75; margin-bottom:2.5rem; }
+    .btn-dark { display:inline-flex; align-items:center; gap:.6rem; background:var(--ink); color:var(--white); padding:1rem 2.5rem; border-radius:2px; font-family:var(--font-body); font-size:.85rem; font-weight:500; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; cursor:none; transition:background .2s,transform .2s var(--ease); }
+    .btn-dark:hover { background:#333; transform:translateY(-2px); }
+
+    /* LEARNINGS */
+    #learnings { padding:8rem 0; border-top:1px solid var(--border); }
+    .learnings-grid { display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-top:3rem; }
+    .learning-card { padding:2.5rem; border:1px solid var(--border); border-radius:2px; background:var(--white); transition:border-color .3s,box-shadow .3s; }
+    .learning-card:hover { border-color:var(--yellow-dark); box-shadow:0 8px 32px rgba(212,168,0,.06); }
+    .learning-emoji { font-size:1.5rem; margin-bottom:1rem; display:block; }
+    .learning-title { font-family:var(--font-display); font-size:1.05rem; font-weight:700; margin-bottom:.6rem; }
+    .learning-desc { font-size:.88rem; color:var(--ink-mid); line-height:1.75; }
+
+    /* FOOTER */
+    footer { background:var(--ink); padding:3rem 4rem; display:flex; align-items:center; justify-content:space-between; }
+    .footer-name { font-family:var(--font-display); font-size:.95rem; color:rgba(247,245,240,.4); }
+    .footer-copy { font-size:.75rem; color:rgba(247,245,240,.2); letter-spacing:.06em; }
+    .footer-back { display:flex; align-items:center; gap:.5rem; color:rgba(247,245,240,.3); font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; transition:color .2s; }
+    .footer-back:hover { color:var(--yellow); }
+
+    /* REVEAL */
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .8s var(--ease),transform .8s var(--ease); }
+    .reveal.visible { opacity:1; transform:none; }
+    .reveal-delay-1 { transition-delay:.1s; }
+    .reveal-delay-2 { transition-delay:.2s; }
+    .reveal-delay-3 { transition-delay:.3s; }
+
+    /* MOBILE */
+    @media(max-width:900px){
+      nav{padding:1.2rem 1.5rem;}
+      #hero{grid-template-columns:1fr;}
+      .hero-left{padding:8rem 1.5rem 3rem;}
+      .hero-right{display:none;}
+      .section-inner{padding:0 1.5rem;}
+      .overview-grid,.problem-grid,.personas-grid,.mvp-grid,.flows-grid,.design-grid,.learnings-grid{grid-template-columns:1fr;gap:2rem;}
+      .research-methods,.arch-steps{grid-template-columns:1fr 1fr;gap:1rem;}
+      .method-item{border-right:none;border-bottom:1px solid var(--border);}
+      .arch-step{border-right:none;border-bottom:1px solid var(--border);text-align:left;}
+      .arch-step::after{display:none;}
+      .benchmark-header,.benchmark-row{grid-template-columns:1fr 1fr;}
+      .benchmark-header span:nth-child(3),.benchmark-header span:nth-child(4),.benchmark-row>*:nth-child(3),.benchmark-row>*:nth-child(4){display:none;}
+      footer{flex-direction:column;gap:1rem;text-align:center;padding:2rem 1.5rem;}
+      body{cursor:auto;}
+      .cursor,.cursor-ring{display:none;}
+      .btn-dark{cursor:pointer;}
+      .hero-waves{display:none;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <nav id="navbar">
+    <a href="index.html" class="nav-logo">YR</a>
+    <a href="index.html#work" class="nav-back">← Volver al portfolio</a>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-noise"></div>
+    <div class="hero-waves">
+      <span style="height:30%;animation-delay:0s"></span><span style="height:70%;animation-delay:.1s"></span><span style="height:45%;animation-delay:.2s"></span><span style="height:90%;animation-delay:.3s"></span><span style="height:55%;animation-delay:.4s"></span><span style="height:80%;animation-delay:.5s"></span><span style="height:40%;animation-delay:.6s"></span><span style="height:100%;animation-delay:.7s"></span><span style="height:60%;animation-delay:.8s"></span><span style="height:75%;animation-delay:.9s"></span><span style="height:35%;animation-delay:1s"></span><span style="height:85%;animation-delay:1.1s"></span><span style="height:50%;animation-delay:1.2s"></span><span style="height:95%;animation-delay:1.3s"></span><span style="height:65%;animation-delay:1.4s"></span><span style="height:40%;animation-delay:0s"></span><span style="height:78%;animation-delay:.15s"></span><span style="height:52%;animation-delay:.35s"></span><span style="height:88%;animation-delay:.55s"></span><span style="height:43%;animation-delay:.75s"></span>
+    </div>
+
+    <div class="hero-left">
+      <div class="case-tag">Case Study · UX/UI · Académico</div>
+      <h1 class="hero-h1">
+        TRIBU<span class="yellow">×</span><br>MUSIC
+      </h1>
+      <p class="hero-sub">
+        Una app para que los jóvenes porteños nunca más se pierdan
+        un recital. Diseñada desde el research hasta el prototipo,
+        con metodología UX completa.
+      </p>
+      <div class="meta-pills">
+        <span class="meta-pill yellow">En proceso</span>
+        <span class="meta-pill">UX Research</span>
+        <span class="meta-pill">UI Design</span>
+        <span class="meta-pill">App Mobile</span>
+        <span class="meta-pill">CABA · Argentina</span>
+      </div>
+      <a href="https://www.figma.com/design/rnDqilmEQW6y3S5YAkACRB/Proyecto-yohanna-rojo-C26144--ui?node-id=0-1&t=Y4Zsx3wOPVKSAucc-1" target="_blank" class="hero-figma-link">
+        Ver prototipo en Figma →
+      </a>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-app-preview">
+        <div class="app-phone small">
+          <div class="app-status"><span>9:41</span><span>●●●</span></div>
+          <div class="app-header-bar" style="background:rgba(245,200,66,.4)"></div>
+          <div class="app-header-sub"></div>
+          <div class="app-card"><div class="app-card-img" style="height:30px"></div><div class="app-card-line"></div></div>
+          <div class="app-card"><div class="app-card-img" style="height:30px;opacity:.3"></div><div class="app-card-line short"></div></div>
+        </div>
+        <div class="app-phone">
+          <div class="app-status"><span>9:41</span><span>●●●</span></div>
+          <div class="app-header-bar"></div>
+          <div class="app-header-sub"></div>
+          <div class="app-card">
+            <div class="app-card-img"></div>
+            <div class="app-card-line"></div>
+            <div class="app-card-line short"></div>
+            <div class="app-card-line yellow"></div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-img" style="opacity:.3;background:linear-gradient(135deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,.05) 100%)"></div>
+            <div class="app-card-line"></div>
+            <div class="app-card-line short"></div>
+          </div>
+          <div class="app-nav">
+            <div class="app-nav-dot active"></div>
+            <div class="app-nav-dot"></div>
+            <div class="app-nav-dot"></div>
+            <div class="app-nav-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <div class="section-inner">
+      <div class="overview-grid">
+        <div class="reveal">
+          <div class="section-label">El proyecto</div>
+          <h2 class="section-h2">Conéctate con <em>la música.</em></h2>
+          <p class="body-p">Buenos Aires tiene una de las escenas musicales más vibrantes de Latinoamérica. Sin embargo, la sobreinformación diaria hace que los jóvenes se pierdan recitales de sus artistas favoritos — muchas veces enterándose días después por las historias de un amigo.</p>
+          <p class="body-p">TribuXMusic nació de un proceso de investigación real: encuestas a 20 personas, 5 entrevistas en profundidad, un focus group y análisis de competidores. El objetivo fue diseñar una app que informe, conecte y fomente la experiencia musical en vivo, centralizando todo en un solo lugar.</p>
+          <div class="overview-quote">
+            <p>"Un momento único de conexión entre la gente y los artistas, que no se va a volver a repetir."</p>
+          </div>
+          <p class="body-p">Esa fue la conclusión del research: para los usuarios, ir a un recital no es solo ver música. Es una experiencia social irrepetible.</p>
+        </div>
+        <div class="reveal reveal-delay-1">
+          <div class="meta-item"><div class="meta-key">Proyecto</div><div class="meta-val">TribuXMusic</div></div>
+          <div class="meta-item"><div class="meta-key">Tipo</div><div class="meta-val">App Mobile · Académico</div></div>
+          <div class="meta-item"><div class="meta-key">Rol</div><div class="meta-val">UX Research · UI Design</div></div>
+          <div class="meta-item"><div class="meta-key">Usuarios objetivo</div><div class="meta-val">Jóvenes 18–30 años · CABA</div></div>
+          <div class="meta-item"><div class="meta-key">Metodología</div><div class="meta-val">Encuestas · Entrevistas · Focus Group · Card Sorting · Benchmarking</div></div>
+          <div class="meta-item"><div class="meta-key">Herramientas</div><div class="meta-val">Figma · Optimal Workshop</div></div>
+          <div class="meta-item"><div class="meta-key">Estado</div><div class="meta-val" style="color:var(--yellow-dark)">En proceso · 2025</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem">
+    <div class="section-inner">
+      <div class="section-label">El problema</div>
+      <h2 class="section-h2 reveal">Cuatro razones por las que<br>la gente se pierde shows.</h2>
+      <div class="problem-grid">
+        <div class="problem-card reveal">
+          <div class="problem-card-num">01</div>
+          <span class="problem-icon">📡</span>
+          <h3 class="problem-title">Sobreinformación</h3>
+          <p class="problem-desc">La cantidad de contenido diario en redes sociales hace que los anuncios de recitales se pierdan entre el ruido. El 70% de los encuestados se perdió al menos un show por no enterarse a tiempo.</p>
+        </div>
+        <div class="problem-card reveal reveal-delay-1">
+          <div class="problem-card-num">02</div>
+          <span class="problem-icon">🗂️</span>
+          <h3 class="problem-title">Información fragmentada</h3>
+          <p class="problem-desc">Los datos de los recitales están dispersos en páginas oficiales, Instagram, Twitter y distintos medios. No hay un lugar centralizado con toda la info necesaria para decidir asistir.</p>
+        </div>
+        <div class="problem-card reveal">
+          <div class="problem-card-num">03</div>
+          <span class="problem-icon">🎸</span>
+          <h3 class="problem-title">Artistas emergentes invisibles</h3>
+          <p class="problem-desc">Sin el apoyo de medios masivos, las bandas independientes tienen dificultades para llegar a su audiencia. El público desconoce gran parte de la escena musical argentina actual.</p>
+        </div>
+        <div class="problem-card reveal reveal-delay-1">
+          <div class="problem-card-num">04</div>
+          <span class="problem-icon">👥</span>
+          <h3 class="problem-title">Sin conexión con otros fans</h3>
+          <p class="problem-desc">El 95% prefiere ir acompañado a los recitales, pero no tiene herramientas para conectarse con personas que compartan sus gustos musicales y quieran asistir a los mismos eventos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section id="research">
+    <div class="section-inner">
+      <div class="section-label">Investigación</div>
+      <h2 class="section-h2 reveal">Primero escuchamos, <em>después diseñamos.</em></h2>
+      <p class="body-p reveal" style="max-width:55ch;">Antes de abrir Figma, invertimos tiempo real en entender a los usuarios. Cuatro métodos distintos para validar hipótesis y descubrir necesidades reales.</p>
+      <div class="research-methods reveal">
+        <div class="method-item">
+          <span class="method-num">Método 01</span>
+          <h3 class="method-title">Encuesta</h3>
+          <p class="method-desc">Cuantificamos datos y validamos nuestra proto-persona con usuarios reales del público objetivo.</p>
+          <div class="method-stat">20</div>
+          <p class="method-desc" style="font-size:.72rem;margin-top:.2rem;">personas encuestadas</p>
+        </div>
+        <div class="method-item">
+          <span class="method-num">Método 02</span>
+          <h3 class="method-title">Entrevistas</h3>
+          <p class="method-desc">Profundizamos en comportamientos, frustraciones y motivaciones de usuarios frecuentes y esporádicos.</p>
+          <div class="method-stat">5</div>
+          <p class="method-desc" style="font-size:.72rem;margin-top:.2rem;">entrevistas en profundidad</p>
+        </div>
+        <div class="method-item">
+          <span class="method-num">Método 03</span>
+          <h3 class="method-title">Focus Group</h3>
+          <p class="method-desc">Evaluamos Wegow con 3 usuarios para identificar sus fallas y oportunidades de mejora.</p>
+          <div class="method-stat">3</div>
+          <p class="method-desc" style="font-size:.72rem;margin-top:.2rem;">participantes · Wegow analizado</p>
+        </div>
+        <div class="method-item">
+          <span class="method-num">Método 04</span>
+          <h3 class="method-title">Card Sorting</h3>
+          <p class="method-desc">Validamos la arquitectura de información con usuarios reales usando Optimal Workshop.</p>
+          <div class="method-stat">10</div>
+          <p class="method-desc" style="font-size:.72rem;margin-top:.2rem;">participantes · 20 cards</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENCHMARKING -->
+  <section id="benchmark">
+    <div class="section-inner">
+      <div class="section-label">Benchmarking</div>
+      <h2 class="section-h2 reveal">Aprender de la <em>competencia.</em></h2>
+      <p class="body-p reveal" style="max-width:55ch;">Analizamos las tres apps más relevantes del mercado para identificar sus puntos débiles y encontrar el diferencial de TribuXMusic.</p>
+      <div class="benchmark-table reveal">
+        <div class="benchmark-header">
+          <span>App</span>
+          <span>Diseño</span>
+          <span>Errores detectados</span>
+          <span>Oportunidad para TribuX</span>
+        </div>
+        <div class="benchmark-row">
+          <div><div class="bench-app">🎵 Spotify</div><div style="font-size:.75rem;color:var(--ink-light);margin-top:.2rem;">Líder del mercado</div></div>
+          <div><div class="bench-design"><span class="tag tag-good">Óptimo</span></div></div>
+          <div><div class="bench-error"><span class="error-minor">Error menor:</span> La sección de recitales es difícil de encontrar entre tanto contenido. Sin buscador ni filtros propios.</div></div>
+          <div><div class="bench-error">Una app dedicada exclusivamente a recitales, donde esa función sea la protagonista.</div></div>
+        </div>
+        <div class="benchmark-row">
+          <div><div class="bench-app">📊 Bandsintown</div><div style="font-size:.75rem;color:var(--ink-light);margin-top:.2rem;">Especializada en shows</div></div>
+          <div><div class="bench-design"><span class="tag tag-basic">Básico</span></div></div>
+          <div><div class="bench-error"><span class="error-minor">Error menor:</span> Navegación confusa, iconografía con problemas de legibilidad. Sin funciones de comunidad.</div></div>
+          <div><div class="bench-error">Sumar noticias, recomendaciones y una comunidad activa por artista.</div></div>
+        </div>
+        <div class="benchmark-row">
+          <div><div class="bench-app">🔷 Wegow</div><div style="font-size:.75rem;color:var(--ink-light);margin-top:.2rem;">Social + tickets</div></div>
+          <div><div class="bench-design"><span class="tag tag-basic">Básico</span></div></div>
+          <div><div class="bench-error"><span class="error-major">Error mayor:</span> Te saca de la app para ver artistas. Múltiples bugs en iOS y Android. Oferta en Argentina casi nula.</div></div>
+          <div><div class="bench-error">Experiencia sin bugs, con foco en Argentina y artistas emergentes locales.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- USER PERSONAS -->
+  <section id="personas">
+    <div class="section-inner">
+      <div class="section-label">User Personas</div>
+      <h2 class="section-h2 reveal">Diseñamos para <em>personas reales.</em></h2>
+      <p class="body-p reveal" style="max-width:55ch;">Dos perfiles surgidos del research que representan distintas motivaciones de uso.</p>
+      <div class="personas-grid">
+        <div class="persona-card reveal">
+          <div class="persona-header">
+            <div class="persona-avatar">🎨</div>
+            <div>
+              <div class="persona-name">Victoria Rodríguez</div>
+              <div class="persona-role">25 años · Tatuadora · Avellaneda</div>
+            </div>
+          </div>
+          <div class="persona-body">
+            <div>
+              <div class="persona-section-title">Objetivos</div>
+              <ul class="persona-list">
+                <li>No perderse ningún show de sus bandas favoritas</li>
+                <li>Descubrir artistas emergentes nuevos</li>
+                <li>No depender de amigos para informarse</li>
+              </ul>
+            </div>
+            <div>
+              <div class="persona-section-title">Frustraciones</div>
+              <ul class="persona-list">
+                <li>Se entera de los recitales días después</li>
+                <li>Difícil seguir la movida porteña desde GBA</li>
+                <li>Siempre escucha la misma playlist</li>
+              </ul>
+            </div>
+            <div class="persona-insight">
+              <p>"Descubre el mundo, descubre tu interior"</p>
+            </div>
+          </div>
+        </div>
+        <div class="persona-card reveal reveal-delay-1">
+          <div class="persona-header">
+            <div class="persona-avatar">🎙️</div>
+            <div>
+              <div class="persona-name">Juan Manuel Torres</div>
+              <div class="persona-role">30 años · Sonidista · Caballito, CABA</div>
+            </div>
+          </div>
+          <div class="persona-body">
+            <div>
+              <div class="persona-section-title">Objetivos</div>
+              <ul class="persona-list">
+                <li>Estar actualizado sobre artistas emergentes</li>
+                <li>Conocer gente del rubro musical</li>
+                <li>Encontrar toda la info en un solo lugar</li>
+              </ul>
+            </div>
+            <div>
+              <div class="persona-section-title">Frustraciones</div>
+              <ul class="persona-list">
+                <li>No encuentra acompañante para los shows</li>
+                <li>Información desactualizada o poco confiable</li>
+                <li>Falta de información centralizada</li>
+              </ul>
+            </div>
+            <div class="persona-insight">
+              <p>"Las oportunidades se multiplican cuando las aprovechas"</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MVP -->
+  <section id="mvp">
+    <div class="section-inner">
+      <div class="section-label">MVP</div>
+      <h2 class="section-h2 reveal">Qué construir <em>primero.</em></h2>
+      <p class="body-p reveal" style="max-width:55ch;color:rgba(247,245,240,.45);">Definimos el producto mínimo viable priorizando las funciones de mayor impacto para el usuario, separando lo imprescindible de lo deseable.</p>
+      <div class="mvp-grid reveal">
+        <div>
+          <div class="mvp-col-title must">Imprescindibles · Prioridad alta</div>
+          <ul class="mvp-list">
+            <li class="mvp-item must-item"><div class="mvp-dot"></div><div class="mvp-text"><strong>Logueo y registro</strong>Punto de entrada a todas las funcionalidades de la app.</div></li>
+            <li class="mvp-item must-item"><div class="mvp-dot"></div><div class="mvp-text"><strong>Buscador con filtros</strong>Función principal: encontrar recitales por género, fecha, ubicación.</div></li>
+            <li class="mvp-item must-item"><div class="mvp-dot"></div><div class="mvp-text"><strong>Info del recital</strong>Lugar, horario, precio, setlist, lineup, condiciones del evento.</div></li>
+            <li class="mvp-item must-item"><div class="mvp-dot"></div><div class="mvp-text"><strong>Conectar con usuarios</strong>Recomendación de perfiles con gustos musicales similares.</div></li>
+          </ul>
+        </div>
+        <div>
+          <div class="mvp-col-title nice">Deseables · Segunda etapa</div>
+          <ul class="mvp-list">
+            <li class="mvp-item"><div class="mvp-dot nice-dot"></div><div class="mvp-text"><strong>Favoritos</strong>Guardar recitales de interés para consultar después.</div></li>
+            <li class="mvp-item"><div class="mvp-dot nice-dot"></div><div class="mvp-text"><strong>Mi cuenta</strong>Personalización de preferencias y gustos musicales.</div></li>
+            <li class="mvp-item"><div class="mvp-dot nice-dot"></div><div class="mvp-text"><strong>Reseñas y opiniones</strong>Comentarios de usuarios sobre recitales pasados.</div></li>
+            <li class="mvp-item"><div class="mvp-dot nice-dot"></div><div class="mvp-text"><strong>Comunidad por artista</strong>Grupos de fans, match musical, info de transporte.</div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <div class="section-inner">
+      <div class="section-label">Arquitectura de la información</div>
+      <h2 class="section-h2 reveal">Cómo organizamos <em>el contenido.</em></h2>
+      <p class="body-p reveal" style="max-width:55ch;">El card sorting con 10 participantes y 20 tarjetas en Optimal Workshop nos llevó a 5 secciones principales, validadas por los propios usuarios.</p>
+      <div class="arch-steps reveal">
+        <div class="arch-step">
+          <div class="arch-step-icon">🔍</div>
+          <div class="arch-step-name">Descubrir</div>
+          <div class="arch-step-desc">Buscador, filtros, eventos destacados, festivales, artistas y géneros.</div>
+        </div>
+        <div class="arch-step">
+          <div class="arch-step-icon">👤</div>
+          <div class="arch-step-name">Mi Perfil</div>
+          <div class="arch-step-desc">Gustos musicales, mis recitales, amigos, iniciar/cerrar sesión.</div>
+        </div>
+        <div class="arch-step">
+          <div class="arch-step-icon">💬</div>
+          <div class="arch-step-name">Comunidad</div>
+          <div class="arch-step-desc">Chat público del evento, mensajes privados, match con usuarios.</div>
+        </div>
+        <div class="arch-step">
+          <div class="arch-step-icon">🔔</div>
+          <div class="arch-step-name">Notificaciones</div>
+          <div class="arch-step-desc">Alertas personalizadas de nuevos shows y artistas favoritos.</div>
+        </div>
+        <div class="arch-step">
+          <div class="arch-step-icon">⚙️</div>
+          <div class="arch-step-name">Ajustes</div>
+          <div class="arch-step-desc">Configuración, ayuda, términos y condiciones, perfil.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLOWS -->
+  <section id="flows">
+    <div class="section-inner">
+      <div class="section-label">Flujos de usuario</div>
+      <h2 class="section-h2 reveal">Mapeamos cada <em>paso.</em></h2>
+      <div class="flows-grid">
+        <div class="flow-card reveal">
+          <h3 class="flow-card-title">Task Flow — Happy Path</h3>
+          <p class="flow-card-desc">El camino principal del usuario: desde que abre la app hasta que decide asistir al recital con alguien que encontró en la comunidad.</p>
+          <div class="flow-steps">
+            <span class="flow-step">Inicia sesión</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Busca recital</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Investiga info</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Decide con quién ir</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Asiste</span>
+          </div>
+          <a href="https://www.figma.com/design/rnDqilmEQW6y3S5YAkACRB/Proyecto-yohanna-rojo-C26144--ui?node-id=0-1" target="_blank" class="flow-link">Ver en Figma →</a>
+        </div>
+        <div class="flow-card reveal reveal-delay-1">
+          <h3 class="flow-card-title">User Flow — Completo</h3>
+          <p class="flow-card-desc">El mapa completo de decisiones, incluyendo errores de validación, registro, flujo de comunidad y confirmación de asistencia.</p>
+          <div class="flow-steps">
+            <span class="flow-step">Descubrir</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Mi Perfil</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Comunidad</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Confirmar</span>
+          </div>
+          <a href="https://www.figma.com/design/rnDqilmEQW6y3S5YAkACRB/Proyecto-yohanna-rojo-C26144--ui?node-id=0-1" target="_blank" class="flow-link">Ver en Figma →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESIGN SYSTEM -->
+  <section id="design">
+    <div class="section-inner">
+      <div class="section-label">Sistema de diseño</div>
+      <h2 class="section-h2 reveal">Una identidad visual <em>que vibra.</em></h2>
+      <div class="design-grid">
+        <div class="reveal">
+          <p class="body-p">El sistema visual de TribuXMusic toma la energía de los recitales: el negro del escenario apagado, el amarillo de los focos, la tensión antes de que la banda salga. Una paleta intensa pero legible, pensada para uso nocturno.</p>
+          <div class="design-colors" style="margin-top:2rem;margin-bottom:3rem;">
+            <div style="position:relative;margin-bottom:1.5rem;">
+              <div class="color-chip" style="background:#111008;border:1px solid var(--border);"></div>
+              <span style="position:absolute;bottom:-1.4rem;left:0;font-size:.65rem;color:var(--ink-light);">#111008</span>
+            </div>
+            <div style="position:relative;margin-bottom:1.5rem;">
+              <div class="color-chip" style="background:#F5C842;"></div>
+              <span style="position:absolute;bottom:-1.4rem;left:0;font-size:.65rem;color:var(--ink-light);">#F5C842</span>
+            </div>
+            <div style="position:relative;margin-bottom:1.5rem;">
+              <div class="color-chip" style="background:#FFFFFF;border:1px solid var(--border);"></div>
+              <span style="position:absolute;bottom:-1.4rem;left:0;font-size:.65rem;color:var(--ink-light);">#FFFFFF</span>
+            </div>
+            <div style="position:relative;margin-bottom:1.5rem;">
+              <div class="color-chip" style="background:#1A1A1A;"></div>
+              <span style="position:absolute;bottom:-1.4rem;left:0;font-size:.65rem;color:var(--ink-light);">#1A1A1A</span>
+            </div>
+          </div>
+          <div class="design-type">
+            <div class="type-row">
+              <span class="type-label">Display</span>
+              <span class="type-sample h1">TribuXMusic</span>
+            </div>
+            <div class="type-row">
+              <span class="type-label">Heading</span>
+              <span class="type-sample h2">Conciertos</span>
+            </div>
+            <div class="type-row">
+              <span class="type-label">Body</span>
+              <span class="type-sample body">Descubrí artistas emergentes</span>
+            </div>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-1">
+          <p class="body-p">Los principios de diseño fueron definidos a partir de los hallazgos del focus group: la experiencia tenía que ser lo opuesto a Wegow — clara, sin confusión y con jerarquía visual fuerte.</p>
+          <div class="design-principles">
+            <div class="principle">
+              <span class="principle-icon">🎯</span>
+              <div class="principle-text">
+                <h4>Claridad ante todo</h4>
+                <p>Siempre saber dónde estás en la app. Títulos contextuales en cada pantalla, navegación predecible.</p>
+              </div>
+            </div>
+            <div class="principle">
+              <span class="principle-icon">⚡</span>
+              <div class="principle-text">
+                <h4>Jerarquía visual fuerte</h4>
+                <p>La información más importante (nombre del artista, fecha, lugar) siempre visible sin necesidad de scrollear.</p>
+              </div>
+            </div>
+            <div class="principle">
+              <span class="principle-icon">🌙</span>
+              <div class="principle-text">
+                <h4>Dark mode nativo</h4>
+                <p>Pensado para ser usado de noche, en la previa o durante el show. Contraste optimizado para luz baja.</p>
+              </div>
+            </div>
+            <div class="principle">
+              <span class="principle-icon">🤝</span>
+              <div class="principle-text">
+                <h4>Social sin fricción</h4>
+                <p>Conectar con otros fans debería sentirse natural, no forzado. Sin pop-ups invasivos ni registros complejos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIGMA CTA -->
+  <section id="figma-cta">
+    <div class="figma-inner">
+      <div class="section-label">Ver el diseño</div>
+      <h2 class="figma-h2 reveal">El prototipo está vivo.</h2>
+      <p class="figma-p reveal">Podés ver las pantallas, los flujos y el sistema de diseño completo en Figma. El proyecto sigue en proceso — a medida que avance, el prototipo crece.</p>
+      <a href="https://www.figma.com/design/rnDqilmEQW6y3S5YAkACRB/Proyecto-yohanna-rojo-C26144--ui?node-id=0-1&t=Y4Zsx3wOPVKSAucc-1" target="_blank" class="btn-dark reveal">
+        Abrir en Figma →
+      </a>
+    </div>
+  </section>
+
+  <!-- LEARNINGS -->
+  <section id="learnings">
+    <div class="section-inner">
+      <div class="section-label">Aprendizajes</div>
+      <h2 class="section-h2 reveal">Lo que este proceso <em>enseñó.</em></h2>
+      <div class="learnings-grid">
+        <div class="learning-card reveal">
+          <span class="learning-emoji">🔬</span>
+          <h3 class="learning-title">El research cambia el diseño</h3>
+          <p class="learning-desc">Sin las entrevistas, hubiera diseñado una app de compra de tickets. Con el research, descubrí que el problema real era la comunidad y la información fragmentada — algo completamente distinto.</p>
+        </div>
+        <div class="learning-card reveal reveal-delay-1">
+          <span class="learning-emoji">🃏</span>
+          <h3 class="learning-title">El card sorting no miente</h3>
+          <p class="learning-desc">Lo que yo creía que era una arquitectura lógica no siempre coincide con cómo piensan los usuarios. El card sorting con 10 personas reformuló completamente las secciones de la app.</p>
+        </div>
+        <div class="learning-card reveal">
+          <span class="learning-emoji">⚠️</span>
+          <h3 class="learning-title">Analizar la competencia revela nichos</h3>
+          <p class="learning-desc">El focus group con Wegow fue clave. Las fallas que detectaron los usuarios no eran de diseño superficial — eran de arquitectura y estrategia. Eso definió el diferencial de TribuXMusic.</p>
+        </div>
+        <div class="learning-card reveal reveal-delay-1">
+          <span class="learning-emoji">🎵</span>
+          <h3 class="learning-title">El contexto de uso importa</h3>
+          <p class="learning-desc">Una app de recitales se usa de noche, con poca luz, a veces con distracción. El dark mode y la jerarquía visual fuerte no fueron decisiones estéticas — fueron decisiones de UX.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="footer-name">Yohanna Rojo</span>
+    <span class="footer-copy">© 2026 · Case Study · TribuXMusic</span>
+    <a href="index.html" class="footer-back">← Volver al portfolio</a>
+  </footer>
+
+  <script>
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+    function animCursor(){cursor.style.left=mx+'px';cursor.style.top=my+'px';rx+=(mx-rx)*.14;ry+=(my-ry)*.14;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animCursor);}
+    animCursor();
+    const navbar=document.getElementById('navbar');
+    window.addEventListener('scroll',()=>navbar.classList.toggle('scrolled',window.scrollY>60));
+    const revealEls=document.querySelectorAll('.reveal');
+    const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.1});
+    revealEls.forEach(el=>observer.observe(el));
+    document.querySelectorAll('.hero-waves span').forEach((el,i)=>{el.style.animationDelay=(i*0.07)+'s';});
+  </script>
+</body>
+</html>

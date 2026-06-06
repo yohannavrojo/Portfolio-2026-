@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProArtec SRL — Case Study · Yohanna Rojo</title>
+  <meta name="description" content="Cómo construimos el ecosistema digital de una empresa industrial con presencia en Latam y España, desde cero." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #F7F5F0;
+      --bg-alt:     #EEEAE2;
+      --ink:        #111008;
+      --ink-mid:    #5A5750;
+      --ink-light:  #9A9790;
+      --accent:     #C8522A;
+      --accent-2:   #D4A853;
+      --green:      #1E4A2A;
+      --green-mid:  #2D6B3A;
+      --white:      #FFFFFF;
+      --border:     #E0DCD4;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body:    'DM Sans', sans-serif;
+      --ease:       cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-weight: 300;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CURSOR ── */
+    .cursor { position: fixed; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .3s var(--ease), height .3s var(--ease); }
+    .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1.5px solid var(--accent); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform .18s var(--ease), width .3s var(--ease), height .3s var(--ease); opacity: .45; }
+
+    body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events:none; z-index:0; opacity:.35; }
+
+    /* ── NAV ── */
+    nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:1.5rem 4rem; transition:background .4s, backdrop-filter .4s; }
+    nav.scrolled { background:rgba(247,245,240,0.88); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); }
+    .nav-logo { font-family:var(--font-display); font-size:1.1rem; font-weight:700; color:var(--ink); text-decoration:none; }
+    .nav-back { display:flex; align-items:center; gap:.5rem; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-mid); text-decoration:none; transition:color .2s; }
+    .nav-back:hover { color:var(--accent); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      padding: 10rem 4rem 6rem;
+      position: relative; z-index: 1;
+    }
+    .hero-right {
+      background: var(--green);
+      height: 100%;
+      min-height: 100vh;
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 4rem 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-right::before {
+      content: 'PROARTEC';
+      position: absolute; bottom: -1rem; left: -1rem;
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 10vw, 10rem);
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.06);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .hero-gear {
+      position: absolute;
+      width: 420px; height: 420px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: .04;
+      animation: spin 40s linear infinite;
+    }
+    @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+    .hero-mockup-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 4px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 360px;
+      position: relative; z-index: 1;
+      backdrop-filter: blur(8px);
+    }
+    .hero-mockup-label {
+      font-size: .68rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.35);
+      margin-bottom: 1rem;
+    }
+    .hero-mockup-stat {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: .3rem;
+    }
+    .hero-mockup-desc {
+      font-size: .8rem;
+      color: rgba(255,255,255,.45);
+    }
+    .hero-mockup-divider { height: 1px; background: rgba(255,255,255,.08); margin: 1.2rem 0; }
+    .hero-mockup-row {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .hero-mockup-mini-label { font-size: .7rem; color: rgba(255,255,255,.3); letter-spacing: .06em; }
+    .hero-mockup-mini-val { font-size: .85rem; color: rgba(255,255,255,.7); font-weight: 500; }
+
+    .case-tag {
+      display: inline-flex; align-items: center; gap: .6rem;
+      font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--ink-light); margin-bottom: 1.8rem;
+    }
+    .case-tag::before { content:''; display:block; width:20px; height:1px; background:var(--accent); }
+    .hero-h1 {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -.03em;
+      margin-bottom: 1.5rem;
+      opacity: 0; animation: fadeUp .9s .2s var(--ease) forwards;
+    }
+    .hero-h1 em { font-style: italic; color: var(--accent); }
+    .hero-sub {
+      font-size: 1rem; color: var(--ink-mid); line-height: 1.8;
+      max-width: 42ch; margin-bottom: 2.5rem;
+      opacity: 0; animation: fadeUp .9s .35s var(--ease) forwards;
+    }
+    .meta-pills {
+      display: flex; flex-wrap: wrap; gap: .5rem;
+      opacity: 0; animation: fadeUp .9s .5s var(--ease) forwards;
+    }
+    .meta-pill {
+      padding: .35rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-size: .72rem;
+      letter-spacing: .06em;
+      color: var(--ink-mid);
+      background: var(--white);
+    }
+    .meta-pill.accent { border-color: var(--accent); color: var(--accent); }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+
+    /* ── SECTIONS ── */
+    section { position: relative; z-index: 1; }
+    .section-inner { max-width: 1100px; margin: 0 auto; padding: 0 4rem; }
+    .section-label { display:inline-flex; align-items:center; gap:.6rem; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-light); margin-bottom:2.5rem; }
+    .section-label::before { content:''; display:block; width:20px; height:1px; background:var(--accent); }
+    .section-h2 { font-family:var(--font-display); font-size:clamp(2rem,3.5vw,3rem); font-weight:700; letter-spacing:-.03em; line-height:1.1; margin-bottom:1.5rem; }
+    .section-h2 em { font-style:italic; color:var(--accent); }
+
+    /* ── OVERVIEW ── */
+    #overview { padding: 8rem 0; border-top: 1px solid var(--border); }
+    .overview-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 6rem; align-items: start; }
+    .overview-p { font-size: 1.05rem; color: var(--ink-mid); line-height: 1.85; margin-bottom: 1.2rem; font-weight: 300; }
+    .overview-quote {
+      border-left: 3px solid var(--accent);
+      padding: 1.2rem 1.8rem;
+      margin: 2rem 0;
+      background: var(--white);
+      border-radius: 0 2px 2px 0;
+    }
+    .overview-quote p { font-family: var(--font-display); font-size: 1.1rem; font-style: italic; color: var(--ink); line-height: 1.6; }
+    .overview-meta { display: flex; flex-direction: column; gap: 0; }
+    .meta-item { padding: 1.4rem 0; border-bottom: 1px solid var(--border); }
+    .meta-item:first-child { border-top: 1px solid var(--border); }
+    .meta-key { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-light); margin-bottom: .35rem; }
+    .meta-val { font-size: .95rem; color: var(--ink); font-weight: 400; }
+
+    /* ── CHALLENGE ── */
+    #challenge { padding: 8rem 0; background: var(--ink); }
+    #challenge .section-label { color: rgba(247,245,240,.3); }
+    #challenge .section-label::before { background: var(--accent); }
+    #challenge .section-h2 { color: var(--bg); }
+    .challenge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: 3rem; }
+    .challenge-card {
+      padding: 2.5rem;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .3s;
+    }
+    .challenge-card:hover { border-color: rgba(200,82,42,.4); }
+    .challenge-card-num { font-family:var(--font-display); font-size:3.5rem; font-weight:900; color:rgba(255,255,255,.04); position:absolute; top:.5rem; right:1rem; line-height:1; }
+    .challenge-card-icon { width:40px; height:40px; margin-bottom:1.2rem; color:var(--accent); }
+    .challenge-card-title { font-family:var(--font-display); font-size:1.2rem; font-weight:700; color:var(--bg); margin-bottom:.75rem; }
+    .challenge-card-desc { font-size:.88rem; color:rgba(247,245,240,.45); line-height:1.75; font-weight:300; }
+
+    /* ── BRIEF ── */
+    #brief { padding: 8rem 0; border-top: 1px solid var(--border); }
+    .brief-intro { max-width: 55ch; margin-bottom: 4rem; }
+    .brief-intro p { font-size:1.05rem; color:var(--ink-mid); line-height:1.8; }
+    .brief-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+    .brief-pillar {
+      padding: 2.5rem 2rem;
+      border-right: 1px solid var(--border);
+      transition: background .3s;
+    }
+    .brief-pillar:last-child { border-right: none; }
+    .brief-pillar:hover { background: var(--white); }
+    .brief-pillar-num { font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin-bottom:1.2rem; display:block; }
+    .brief-pillar-title { font-family:var(--font-display); font-size:1.1rem; font-weight:700; margin-bottom:1rem; }
+    .brief-pillar-list { list-style:none; display:flex; flex-direction:column; gap:.5rem; }
+    .brief-pillar-list li { font-size:.82rem; color:var(--ink-mid); padding:.3rem 0; border-top:1px solid var(--border); display:flex; align-items:flex-start; gap:.5rem; line-height:1.5; }
+    .brief-pillar-list li::before { content:'→'; color:var(--accent); font-size:.75rem; flex-shrink:0; margin-top:.05rem; }
+
+    /* ── TEAM ── */
+    #team { padding: 8rem 0; background: var(--bg-alt); border-top: 1px solid var(--border); }
+    .team-intro { max-width: 50ch; margin-bottom: 4rem; }
+    .team-intro p { font-size:1rem; color:var(--ink-mid); line-height:1.8; }
+    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+    .team-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      transition: box-shadow .3s var(--ease), transform .3s var(--ease);
+    }
+    .team-card:hover { box-shadow: 0 12px 40px rgba(17,16,8,.08); transform: translateY(-4px); }
+    .team-card.featured { border-color: var(--accent); }
+    .team-photo {
+      width: 100%; aspect-ratio: 1;
+      background: var(--bg-alt);
+      position: relative; overflow: hidden;
+    }
+    .team-photo img { width:100%; height:100%; object-fit:cover; }
+    .team-photo-placeholder {
+      width:100%; height:100%;
+      display:flex; align-items:center; justify-content:center;
+      background: var(--bg-alt);
+      color: var(--ink-light);
+    }
+    .team-info { padding: 1.2rem 1.4rem; }
+    .team-name { font-family:var(--font-display); font-size:1rem; font-weight:700; margin-bottom:.25rem; }
+    .team-role { font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-light); }
+    .team-role.highlight { color:var(--accent); }
+    .team-badge {
+      display: inline-block;
+      margin-top: .6rem;
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .2rem .6rem;
+      background: var(--accent);
+      color: var(--white);
+      border-radius: 2px;
+    }
+
+    /* ── PROCESS ── */
+    #process { padding: 8rem 0; border-top: 1px solid var(--border); }
+    .process-timeline { position: relative; margin-top: 3rem; }
+    .process-timeline::before {
+      content: '';
+      position: absolute;
+      left: 2.5rem; top: 0; bottom: 0;
+      width: 1px; background: var(--border);
+    }
+    .process-item {
+      display: grid;
+      grid-template-columns: 5rem 1fr;
+      gap: 3rem;
+      padding-bottom: 4rem;
+      position: relative;
+    }
+    .process-item:last-child { padding-bottom: 0; }
+    .process-dot-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      padding-top: .25rem;
+    }
+    .process-dot {
+      width: 1rem; height: 1rem;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: var(--bg);
+      flex-shrink: 0;
+      position: relative; z-index: 1;
+      transition: background .3s;
+    }
+    .process-item:hover .process-dot { background: var(--accent); }
+    .process-step-num { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-top: .5rem; }
+    .process-content {}
+    .process-title { font-family:var(--font-display); font-size:1.4rem; font-weight:700; margin-bottom:.75rem; letter-spacing:-.01em; }
+    .process-desc { font-size:.92rem; color:var(--ink-mid); line-height:1.8; max-width:55ch; }
+    .process-tags { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:1rem; }
+    .process-tag { font-size:.7rem; letter-spacing:.08em; padding:.2rem .7rem; border:1px solid var(--border); border-radius:2px; color:var(--ink-light); }
+
+    /* ── DELIVERABLES ── */
+    #deliverables { padding: 8rem 0; background: var(--green); }
+    #deliverables .section-label { color: rgba(247,245,240,.3); }
+    #deliverables .section-label::before { background: var(--accent-2); }
+    #deliverables .section-h2 { color: var(--bg); }
+    .deliverables-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(255,255,255,.06); margin-top: 3rem; }
+    .deliverable-item {
+      padding: 3rem 2.5rem;
+      background: var(--green);
+      transition: background .3s;
+    }
+    .deliverable-item:hover { background: rgba(255,255,255,.04); }
+    .deliverable-icon { width:36px; height:36px; color:var(--accent-2); margin-bottom:1.2rem; }
+    .deliverable-title { font-family:var(--font-display); font-size:1.2rem; font-weight:700; color:var(--white); margin-bottom:.6rem; }
+    .deliverable-desc { font-size:.85rem; color:rgba(247,245,240,.4); line-height:1.7; }
+
+    /* ── LEARNINGS ── */
+    #learnings { padding: 8rem 0; border-top: 1px solid var(--border); }
+    .learnings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 3rem; }
+    .learning-card {
+      padding: 2.5rem;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: var(--white);
+      transition: border-color .3s, box-shadow .3s;
+    }
+    .learning-card:hover { border-color: var(--accent); box-shadow: 0 8px 32px rgba(200,82,42,.06); }
+    .learning-emoji { font-size:1.5rem; margin-bottom:1rem; display:block; }
+    .learning-title { font-family:var(--font-display); font-size:1.1rem; font-weight:700; margin-bottom:.6rem; }
+    .learning-desc { font-size:.88rem; color:var(--ink-mid); line-height:1.75; }
+
+    /* ── NEXT ── */
+    #next { padding: 8rem 0; background: var(--bg-alt); border-top: 1px solid var(--border); }
+    .next-content { display:grid; grid-template-columns:1fr 1fr; gap:6rem; align-items:center; }
+    .next-left {}
+    .next-companies { display:flex; flex-direction:column; gap:.75rem; margin-top:2rem; }
+    .next-company {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: var(--white);
+      transition: border-color .3s;
+    }
+    .next-company:hover { border-color: var(--accent); }
+    .next-company-dot { width:8px; height:8px; border-radius:50%; background:var(--border); flex-shrink:0; }
+    .next-company-dot.active { background:var(--accent); }
+    .next-company-name { font-size:.9rem; color:var(--ink-mid); }
+    .next-company-status { margin-left:auto; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-light); }
+    .next-company-status.current { color:var(--accent); }
+    .next-right {}
+    .next-cta-box {
+      padding: 3rem;
+      background: var(--ink);
+      border-radius: 2px;
+      text-align: center;
+    }
+    .next-cta-box p { font-size:.85rem; color:rgba(247,245,240,.4); letter-spacing:.06em; text-transform:uppercase; margin-bottom:1rem; }
+    .next-cta-box h3 { font-family:var(--font-display); font-size:1.8rem; font-weight:700; color:var(--bg); margin-bottom:1.5rem; line-height:1.2; }
+    .next-cta-box h3 em { font-style:italic; color:var(--accent); }
+    .btn-primary { display:inline-flex; align-items:center; gap:.5rem; background:var(--accent); color:var(--white); padding:.9rem 2rem; border:none; border-radius:2px; font-family:var(--font-body); font-size:.82rem; font-weight:500; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; cursor:none; transition:background .2s, transform .2s var(--ease); }
+    .btn-primary:hover { background:var(--bg); color:var(--ink); transform:translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer { background:var(--ink); padding:3rem 4rem; display:flex; align-items:center; justify-content:space-between; }
+    .footer-name { font-family:var(--font-display); font-size:.95rem; color:rgba(247,245,240,.4); }
+    .footer-copy { font-size:.75rem; color:rgba(247,245,240,.2); letter-spacing:.06em; }
+    .footer-back { display:flex; align-items:center; gap:.5rem; color:rgba(247,245,240,.3); font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; transition:color .2s; }
+    .footer-back:hover { color:var(--accent); }
+
+    /* ── REVEAL ── */
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .8s var(--ease), transform .8s var(--ease); }
+    .reveal.visible { opacity:1; transform:none; }
+    .reveal-delay-1 { transition-delay:.1s; }
+    .reveal-delay-2 { transition-delay:.2s; }
+    .reveal-delay-3 { transition-delay:.3s; }
+
+    /* ── MOBILE ── */
+    @media(max-width:900px){
+      nav{padding:1.2rem 1.5rem;}
+      #hero{grid-template-columns:1fr; min-height:auto;}
+      .hero-left{padding:8rem 1.5rem 3rem;}
+      .hero-right{min-height:50vw; padding:2rem 1.5rem;}
+      .section-inner{padding:0 1.5rem;}
+      .overview-grid,.challenge-grid,.brief-grid,.next-content,.learnings-grid{grid-template-columns:1fr; gap:2rem;}
+      .brief-grid{gap:0;}
+      .brief-pillar{border-right:none; border-bottom:1px solid var(--border);}
+      .team-grid{grid-template-columns:1fr 1fr;}
+      .deliverables-grid{grid-template-columns:1fr;}
+      footer{flex-direction:column;gap:1rem;text-align:center;padding:2rem 1.5rem;}
+      body{cursor:auto;}
+      .cursor,.cursor-ring{display:none;}
+      .btn-primary{cursor:pointer;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="index.html" class="nav-logo">YR</a>
+    <a href="index.html#work" class="nav-back">← Volver al portfolio</a>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-left">
+      <div class="case-tag">Case Study · 2026</div>
+      <h1 class="hero-h1">
+        De invisible a<br><em>presente.</em>
+      </h1>
+      <p class="hero-sub">
+        Cómo construimos el ecosistema digital de una empresa industrial
+        con décadas de historia y presencia en Latinoamérica y España,
+        partiendo desde casi cero.
+      </p>
+      <div class="meta-pills">
+        <span class="meta-pill accent">En entrega</span>
+        <span class="meta-pill">Project Manager</span>
+        <span class="meta-pill">Diseño Web</span>
+        <span class="meta-pill">Equipo de 4</span>
+        <span class="meta-pill">2026</span>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <!-- Gear decorativo SVG -->
+      <svg class="hero-gear" viewBox="0 0 100 100" fill="white" xmlns="http://www.w3.org/2000/svg">
+        <path d="M43.3,5.3l-2.5,7.7c-2.2,0.5-4.3,1.3-6.2,2.3l-7.1-3.9l-9.2,9.2l3.9,7.1c-1,1.9-1.8,4-2.3,6.2l-7.7,2.5v13l7.7,2.5c0.5,2.2,1.3,4.3,2.3,6.2l-3.9,7.1l9.2,9.2l7.1-3.9c1.9,1,4,1.8,6.2,2.3l2.5,7.7h13l2.5-7.7c2.2-0.5,4.3-1.3,6.2-2.3l7.1,3.9l9.2-9.2l-3.9-7.1c1-1.9,1.8-4,2.3-6.2l7.7-2.5v-13l-7.7-2.5c-0.5-2.2-1.3-4.3-2.3-6.2l3.9-7.1l-9.2-9.2l-7.1,3.9c-1.9-1-4-1.8-6.2-2.3L56.3,5.3H43.3z M50,32c9.9,0,18,8.1,18,18s-8.1,18-18,18s-18-8.1-18-18S40.1,32,50,32z"/>
+      </svg>
+
+      <div class="hero-mockup-card">
+        <div class="hero-mockup-label">Proyecto · ProArtec SRL</div>
+        <div class="hero-mockup-stat">4</div>
+        <div class="hero-mockup-desc">empresas en el grupo · más proyectos en pipeline</div>
+        <div class="hero-mockup-divider"></div>
+        <div class="hero-mockup-row">
+          <span class="hero-mockup-mini-label">Equipo</span>
+          <span class="hero-mockup-mini-val">4 especialistas</span>
+        </div>
+        <div class="hero-mockup-divider"></div>
+        <div class="hero-mockup-row">
+          <span class="hero-mockup-mini-label">Alcance</span>
+          <span class="hero-mockup-mini-val">Latam + España</span>
+        </div>
+        <div class="hero-mockup-divider"></div>
+        <div class="hero-mockup-row">
+          <span class="hero-mockup-mini-label">Estado</span>
+          <span class="hero-mockup-mini-val" style="color:#7ec99a">● En entrega</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <div class="section-inner">
+      <div class="overview-grid">
+        <div class="reveal">
+          <div class="section-label">El contexto</div>
+          <h2 class="section-h2">Una empresa <em>grande</em> con presencia chica.</h2>
+          <p class="overview-p">
+            ProArtec SRL es una empresa argentina especializada en cuchillas industriales para corte
+            de madera, cartón, plástico y una amplia gama de materiales. Con años de trayectoria,
+            clientes en varios países de Latinoamérica y exportaciones activas a España, la empresa
+            tenía todo lo que necesitaba para crecer — menos presencia digital.
+          </p>
+          <p class="overview-p">
+            Cuando el líder de la empresa nos contactó, el panorama era claro: un sitio web
+            desactualizado de muy bajo desarrollo, catálogos físicos como única herramienta
+            de ventas, y cero posicionamiento en buscadores. Una empresa con comunidad real
+            que digitalmente no aparecía.
+          </p>
+          <div class="overview-quote">
+            <p>"Una empresa que exporta a España no puede ser invisible en Google."</p>
+          </div>
+          <p class="overview-p">
+            La misión fue construir un ecosistema digital completo desde cero: web corporativa,
+            catálogo de productos, estrategia de contenidos y posicionamiento SEO, todo coordinado
+            por un equipo armado específicamente para este proyecto.
+          </p>
+        </div>
+        <div class="overview-meta reveal reveal-delay-1">
+          <div class="meta-item">
+            <div class="meta-key">Cliente</div>
+            <div class="meta-val">ProArtec SRL</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Industria</div>
+            <div class="meta-val">Manufactura Industrial · Cuchillas</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Mi rol</div>
+            <div class="meta-val">Project Manager · Diseñadora Web</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Equipo</div>
+            <div class="meta-val">4 personas (PM · Diseño · Copy · SEO/SEM)</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Alcance geográfico</div>
+            <div class="meta-val">Argentina · Latam · España</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Entregables</div>
+            <div class="meta-val">Web corporativa · Catálogo · Identidad digital</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Estado</div>
+            <div class="meta-val" style="color:var(--accent)">En entrega · 2025</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHALLENGE -->
+  <section id="challenge">
+    <div class="section-inner">
+      <div class="section-label">El desafío</div>
+      <h2 class="section-h2 reveal">Cuatro problemas<br>que resolver a la vez.</h2>
+      <div class="challenge-grid">
+        <div class="challenge-card reveal">
+          <div class="challenge-card-num">01</div>
+          <svg class="challenge-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+          <h3 class="challenge-card-title">Invisibilidad digital total</h3>
+          <p class="challenge-card-desc">La empresa no aparecía en búsquedas relevantes. Sin SEO, sin contenido, sin presencia en canales digitales. Clientes potenciales que no podían encontrarlos.</p>
+        </div>
+        <div class="challenge-card reveal reveal-delay-1">
+          <div class="challenge-card-num">02</div>
+          <svg class="challenge-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <h3 class="challenge-card-title">Web obsoleta sin estructura</h3>
+          <p class="challenge-card-desc">El sitio existente era de muy bajo desarrollo, sin arquitectura de información, sin catálogo digital y sin ninguna estrategia de conversión definida.</p>
+        </div>
+        <div class="challenge-card reveal reveal-delay-2">
+          <div class="challenge-card-num">03</div>
+          <svg class="challenge-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          <h3 class="challenge-card-title">Comunicación sin voz de marca</h3>
+          <p class="challenge-card-desc">Sin copywriting profesional ni narrativa clara, la empresa no podía diferenciarse de la competencia ni transmitir su propuesta de valor a clientes internacionales.</p>
+        </div>
+        <div class="challenge-card reveal reveal-delay-3">
+          <div class="challenge-card-num">04</div>
+          <svg class="challenge-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          <h3 class="challenge-card-title">Equipo inexistente</h3>
+          <p class="challenge-card-desc">No había equipo digital previo. Hubo que armar desde cero el grupo de trabajo, definir roles, metodología y flujos de comunicación con el cliente.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRIEF -->
+  <section id="brief">
+    <div class="section-inner">
+      <div class="section-label">El brief</div>
+      <h2 class="section-h2 reveal">Preguntar antes<br>de <em>diseñar.</em></h2>
+      <div class="brief-intro reveal">
+        <p>Antes de escribir una línea de código o diseñar una pantalla, estructuramos un brief
+        estratégico en cuatro pilares. El objetivo era alinear toda la estrategia del proyecto
+        con los objetivos reales del negocio y detectar oportunidades de crecimiento.</p>
+      </div>
+      <div class="brief-grid reveal">
+        <div class="brief-pillar">
+          <span class="brief-pillar-num">Pilar 01</span>
+          <h3 class="brief-pillar-title">Estrategia</h3>
+          <ul class="brief-pillar-list">
+            <li>¿Cómo captan clientes nacionales e internacionales?</li>
+            <li>¿Dónde quieren crecer primero?</li>
+            <li>Definición de dominio (.com / .ar / .net)</li>
+          </ul>
+        </div>
+        <div class="brief-pillar">
+          <span class="brief-pillar-num">Pilar 02</span>
+          <h3 class="brief-pillar-title">Comunicación</h3>
+          <ul class="brief-pillar-list">
+            <li>Objetivo: de proveedor a socio estratégico</li>
+            <li>Percepción de precio vs. valor</li>
+            <li>¿Hablar técnico o simple?</li>
+            <li>Qué no se puede comunicar</li>
+          </ul>
+        </div>
+        <div class="brief-pillar">
+          <span class="brief-pillar-num">Pilar 03</span>
+          <h3 class="brief-pillar-title">Diseño</h3>
+          <ul class="brief-pillar-list">
+            <li>Paleta de colores e identidad</li>
+            <li>Logos y manual de marca existentes</li>
+            <li>Qué no quieren ver en la marca</li>
+          </ul>
+        </div>
+        <div class="brief-pillar">
+          <span class="brief-pillar-num">Pilar 04</span>
+          <h3 class="brief-pillar-title">SEO / SEM</h3>
+          <ul class="brief-pillar-list">
+            <li>Competidores nacionales e internacionales</li>
+            <li>¿Cómo miden las ventas hoy?</li>
+            <li>Herramientas de análisis disponibles</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team">
+    <div class="section-inner">
+      <div class="section-label">El equipo</div>
+      <h2 class="section-h2 reveal">Armado desde <em>cero.</em></h2>
+      <div class="team-intro reveal">
+        <p>El líder de ProArtec confió el proyecto completamente. Mi primera tarea como PM
+        fue construir el equipo correcto: cuatro especialistas con roles complementarios,
+        metodología clara y comunicación directa con el cliente.</p>
+      </div>
+      <div class="team-grid">
+        <div class="team-card featured reveal">
+          <div class="team-photo">
+            <div class="team-photo-placeholder">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </div>
+          </div>
+          <div class="team-info">
+            <div class="team-name">Yohanna Rojo</div>
+            <div class="team-role highlight">Project Manager</div>
+            <div class="team-role">Diseñadora Web</div>
+            <span class="team-badge">Líder del proyecto</span>
+          </div>
+        </div>
+        <div class="team-card reveal reveal-delay-1">
+          <div class="team-photo">
+            <div class="team-photo-placeholder">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </div>
+          </div>
+          <div class="team-info">
+            <div class="team-name">Agustín Antolini</div>
+            <div class="team-role">Diseñador Audiovisual</div>
+          </div>
+        </div>
+        <div class="team-card reveal reveal-delay-2">
+          <div class="team-photo">
+            <div class="team-photo-placeholder">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </div>
+          </div>
+          <div class="team-info">
+            <div class="team-name">Yuly Carreño</div>
+            <div class="team-role">Copywriting</div>
+          </div>
+        </div>
+        <div class="team-card reveal reveal-delay-3">
+          <div class="team-photo">
+            <div class="team-photo-placeholder">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </div>
+          </div>
+          <div class="team-info">
+            <div class="team-name">Abraham Vegas</div>
+            <div class="team-role">SEO · SEM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="section-inner">
+      <div class="section-label">El proceso</div>
+      <h2 class="section-h2 reveal">Cómo lo <em>resolvimos.</em></h2>
+      <div class="process-timeline">
+
+        <div class="process-item reveal">
+          <div class="process-dot-wrap">
+            <div class="process-dot"></div>
+            <span class="process-step-num">01</span>
+          </div>
+          <div class="process-content">
+            <h3 class="process-title">Diagnóstico y brief estratégico</h3>
+            <p class="process-desc">Antes de tocar una sola herramienta, entendimos el negocio en profundidad. Mapeamos el estado digital actual, identificamos los objetivos de crecimiento y construimos el brief en cuatro pilares: estrategia, comunicación, diseño y SEO/SEM.</p>
+            <div class="process-tags">
+              <span class="process-tag">Brief</span>
+              <span class="process-tag">Research</span>
+              <span class="process-tag">Stakeholder interviews</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="process-item reveal">
+          <div class="process-dot-wrap">
+            <div class="process-dot"></div>
+            <span class="process-step-num">02</span>
+          </div>
+          <div class="process-content">
+            <h3 class="process-title">Armado del equipo y definición de roles</h3>
+            <p class="process-desc">Convocamos y consolidamos el equipo de trabajo: diseño audiovisual, copywriting y SEO/SEM. Definimos responsabilidades, metodología de trabajo y flujos de comunicación con el cliente para evitar ruidos en un proyecto de esta escala.</p>
+            <div class="process-tags">
+              <span class="process-tag">Team building</span>
+              <span class="process-tag">Project planning</span>
+              <span class="process-tag">Workflow</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="process-item reveal">
+          <div class="process-dot-wrap">
+            <div class="process-dot"></div>
+            <span class="process-step-num">03</span>
+          </div>
+          <div class="process-content">
+            <h3 class="process-title">Arquitectura y diseño web</h3>
+            <p class="process-desc">Diseñé la arquitectura de información del nuevo sitio, los wireframes de baja y media fidelidad, y los prototipos finales. El objetivo era reflejar la solidez industrial de la empresa en una experiencia digital moderna y accesible para clientes B2B internacionales.</p>
+            <div class="process-tags">
+              <span class="process-tag">Wireframes</span>
+              <span class="process-tag">UI Design</span>
+              <span class="process-tag">Prototipado</span>
+              <span class="process-tag">Responsive</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="process-item reveal">
+          <div class="process-dot-wrap">
+            <div class="process-dot"></div>
+            <span class="process-step-num">04</span>
+          </div>
+          <div class="process-content">
+            <h3 class="process-title">Estrategia de contenidos y SEO</h3>
+            <p class="process-desc">En paralelo, Yuly desarrolló la voz de marca y los textos del sitio con orientación a posicionamiento. Abraham construyó la estrategia SEO desde la estructura del sitio, no como capa posterior, sino como parte del diseño desde el inicio.</p>
+            <div class="process-tags">
+              <span class="process-tag">Copywriting</span>
+              <span class="process-tag">SEO On-page</span>
+              <span class="process-tag">Keyword strategy</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="process-item reveal">
+          <div class="process-dot-wrap">
+            <div class="process-dot"></div>
+            <span class="process-step-num">05</span>
+          </div>
+          <div class="process-content">
+            <h3 class="process-title">Entrega responsable</h3>
+            <p class="process-desc">Tomamos la decisión de no activar inversión publicitaria hasta tener el ecosistema completamente optimizado. Primero medimos, luego escalamos. Este criterio protege el presupuesto del cliente y garantiza que cada peso invertido en pauta tenga un destino preparado para convertir.</p>
+            <div class="process-tags">
+              <span class="process-tag">Analytics setup</span>
+              <span class="process-tag">SEM strategy</span>
+              <span class="process-tag">QA</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- DELIVERABLES -->
+  <section id="deliverables">
+    <div class="section-inner">
+      <div class="section-label">Entregables</div>
+      <h2 class="section-h2 reveal">Un ecosistema digital <em>completo.</em></h2>
+      <div class="deliverables-grid">
+        <div class="deliverable-item reveal">
+          <svg class="deliverable-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <h3 class="deliverable-title">Web Corporativa</h3>
+          <p class="deliverable-desc">Sitio moderno, responsive y optimizado para SEO. Diseñado para comunicar la propuesta de valor de ProArtec a clientes B2B nacionales e internacionales.</p>
+        </div>
+        <div class="deliverable-item reveal reveal-delay-1">
+          <svg class="deliverable-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7z"/><path d="M9 11l2 2 4-4"/>
+          </svg>
+          <h3 class="deliverable-title">Catálogo Digital</h3>
+          <p class="deliverable-desc">Catálogo de productos online que reemplaza los catálogos físicos y permite a los clientes consultar la gama completa de cuchillas industriales.</p>
+        </div>
+        <div class="deliverable-item reveal reveal-delay-2">
+          <svg class="deliverable-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <h3 class="deliverable-title">Posicionamiento SEO</h3>
+          <p class="deliverable-desc">Estrategia de palabras clave, estructura técnica y contenidos optimizados para posicionar a ProArtec en búsquedas de su industria a nivel regional.</p>
+        </div>
+        <div class="deliverable-item reveal">
+          <svg class="deliverable-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+          <h3 class="deliverable-title">Voz de Marca</h3>
+          <p class="deliverable-desc">Copywriting profesional que posiciona a ProArtec como socio estratégico, no solo proveedor. Tono técnico pero accesible para audiencias B2B diversas.</p>
+        </div>
+        <div class="deliverable-item reveal reveal-delay-1">
+          <svg class="deliverable-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          <h3 class="deliverable-title">Setup de Métricas</h3>
+          <p class="deliverable-desc">Implementación de analytics y tracking antes de activar pauta paga. Decisión estratégica para no invertir en publicidad sobre una base sin medir.</p>
+        </div>
+        <div class="deliverable-item reveal reveal-delay-2">
+          <svg class="deliverable-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4"/>
+          </svg>
+          <h3 class="deliverable-title">Contenido Audiovisual</h3>
+          <p class="deliverable-desc">Producción visual adaptada a la identidad industrial de la marca, para uso en web y futuros canales digitales de la empresa.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARNINGS -->
+  <section id="learnings">
+    <div class="section-inner">
+      <div class="section-label">Aprendizajes</div>
+      <h2 class="section-h2 reveal">Lo que este proyecto <em>enseñó.</em></h2>
+      <div class="learnings-grid">
+        <div class="learning-card reveal">
+          <span class="learning-emoji">🏗️</span>
+          <h3 class="learning-title">El proceso es tan importante como el producto</h3>
+          <p class="learning-desc">Armar el equipo bien desde el principio, con roles claros y metodología definida, evitó fricciones durante el proyecto. La gestión no es burocracia: es lo que permite que el diseño ocurra.</p>
+        </div>
+        <div class="learning-card reveal reveal-delay-1">
+          <span class="learning-emoji">🎯</span>
+          <h3 class="learning-title">Preguntar bien es diseñar bien</h3>
+          <p class="learning-desc">El brief estratégico en cuatro pilares fue la decisión más valiosa del proyecto. Sin entender cómo captaban clientes, qué no podían comunicar y quiénes eran sus competidores, cualquier diseño hubiera sido decoración.</p>
+        </div>
+        <div class="learning-card reveal">
+          <span class="learning-emoji">💡</span>
+          <h3 class="learning-title">Criterio antes que velocidad</h3>
+          <p class="learning-desc">Decidir no activar pauta publicitaria hasta tener el ecosistema listo fue incómodo de explicar, pero correcto. Gastar en tráfico sobre una web sin medir es perder dinero del cliente. Esa decisión es parte del trabajo.</p>
+        </div>
+        <div class="learning-card reveal reveal-delay-1">
+          <span class="learning-emoji">🌱</span>
+          <h3 class="learning-title">La confianza se construye entregando</h3>
+          <p class="learning-desc">El cliente confió el proyecto desde el primer momento. Esa confianza se corresponde con compromiso real. El resultado: se vienen tres empresas más del mismo grupo, con proyectos ya en conversación.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEXT -->
+  <section id="next">
+    <div class="section-inner">
+      <div class="section-label">Próximos pasos</div>
+      <div class="next-content">
+        <div class="next-left reveal">
+          <h2 class="section-h2">Esto es solo <em>el comienzo.</em></h2>
+          <p style="font-size:.95rem; color:var(--ink-mid); line-height:1.8; margin-bottom:1.5rem;">
+            ProArtec es una de cuatro empresas del mismo grupo. Con el proyecto casi entregado
+            y los resultados por verse, ya están en conversación los proyectos para las otras tres.
+          </p>
+          <div class="next-companies">
+            <div class="next-company">
+              <div class="next-company-dot active"></div>
+              <span class="next-company-name">ProArtec SRL — Cuchillas industriales</span>
+              <span class="next-company-status current">En entrega</span>
+            </div>
+            <div class="next-company">
+              <div class="next-company-dot"></div>
+              <span class="next-company-name">Empresa del grupo #2</span>
+              <span class="next-company-status">Próximamente</span>
+            </div>
+            <div class="next-company">
+              <div class="next-company-dot"></div>
+              <span class="next-company-name">Empresa del grupo #3</span>
+              <span class="next-company-status">Próximamente</span>
+            </div>
+            <div class="next-company">
+              <div class="next-company-dot"></div>
+              <span class="next-company-name">Empresa del grupo #4</span>
+              <span class="next-company-status">Próximamente</span>
+            </div>
+          </div>
+        </div>
+        <div class="next-right reveal reveal-delay-1">
+          <div class="next-cta-box">
+            <p>¿Tenés un proyecto similar?</p>
+            <h3>Construyamos algo <em>juntos.</em></h3>
+            <a href="index.html#contact" class="btn-primary">Hablemos →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-name">Yohanna Rojo</span>
+    <span class="footer-copy">© 2026 · Case Study · ProArtec</span>
+    <a href="index.html" class="footer-back">← Volver al portfolio</a>
+  </footer>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx=0, my=0, rx=0, ry=0;
+    document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+    function animCursor(){ cursor.style.left=mx+'px'; cursor.style.top=my+'px'; rx+=(mx-rx)*.14; ry+=(my-ry)*.14; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animCursor); }
+    animCursor();
+
+    // Navbar scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60));
+
+    // Scroll reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    revealEls.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
